@@ -49,9 +49,31 @@ int dst_port=80;   //目标端口，也就是表示把前面监听的端口转�
 
 #### dnat.c
 ##### api_iptc_entry_get(...各种参数):
-生成一条SNAT/DNAT规则对应的ipentry结构提。流程：1.malloc一个结构体ipt_entry,对应一条iptables规则 2. 把各种参数填到ipt_entry中。分成ipt_entry公共部分，match部分，target部分 3.返回这个填好的ipt_entry结构体
+生成一条SNAT/DNAT规则对应的ipt_entry结构体。流程：1.malloc一个结构体ipt_entry,对应一条iptables规则 2. 把各种参数填到ipt_entry中。分成ipt_entry公共部分，match部分，target部分 3.返回这个填好的ipt_entry结构体
 
-具体填的过程见参考资料XXX。
+ipt_entry的结构：
+```
+struct ipt_entry
+{
+        struct ipt_ip ip;
+            /* 所要匹配的报文的IP头信息 */
+        unsigned int nfcache;
+            /* 位向量，标示本规则关心报文的什么部分，暂未使用 */
+        u_int16_t target_offset;
+            /* target区的偏移，通常target区位于match区之后，而match区则在ipt_entry的末尾；
+            初始化为sizeof(struct ipt_entry)，即假定没有match */
+        u_int16_t next_offset;
+            /* 下一条规则相对于本规则的偏移，也即本规则所用空间的总和，
+            初始化为sizeof(struct ipt_entry)+sizeof(struct ipt_target)，即没有match */
+    unsigned int comefrom;
+            /* 位向量，标记调用本规则的HOOK号，可用于检查规则的有效性 */
+    struct ipt_counters counters;
+            /* 记录该规则处理过的报文数和报文总字节数 */
+    unsigned char elems[0];
+            /*target或者是match的起始位置 */
+}
+```
+更多细节见参考资料。
 
 ##### api_iptc_entry_add(const struct ipt_entry *fw, const char * table, const char *chain)
 接收一个把一个ipt_entry对应的规则添加到指定的table和chain中。具体过程：
@@ -64,6 +86,7 @@ int dst_port=80;   //目标端口，也就是表示把前面监听的端口转�
 
 ##### int api_iptc_entry_del(const struct ipt_entry *fw, const char *table, const char *chain)
 跟api_iptc_entry_add类似。只是第2步中的由iptc_append_entry()添加换成了由iptc_delete_entry()删除。
+
 
 ### 参考资料
 
