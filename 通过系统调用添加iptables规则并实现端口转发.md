@@ -95,7 +95,7 @@ struct ipt_entry
 
 2.调用iptc_append_entry()把ipt_entry对应的规则添加到xtc_handle中的指定的chain中。
 
-3.调用iptc_commit，把xtc_handle结构中的规则写回内核。
+3.调用iptc_commit()，把xtc_handle结构中的规则写回内核。
 
 #### int api_iptc_entry_del(const struct ipt_entry *fw, const char *table, const char *chain)
 跟api_iptc_entry_add类似。只是第2步中的由iptc_append_entry()添加换成了由iptc_delete_entry()删除。
