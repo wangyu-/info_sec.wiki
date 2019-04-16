@@ -77,7 +77,7 @@ struct ipt_entry
 更多细节见参考资料。
 
 #### api_iptc_entry_add(const struct ipt_entry *fw, const char * table, const char *chain)
-接收一个把一个ipt_entry对应的规则添加到指定的table和chain中。具体过程：
+把一个ipt_entry对应的规则添加到指定的table和chain中。具体过程：
 
 1.调用iptc_init()从内核获得指定table的所有规则，返回的结果在一个xtc_handle结构中。 
 
