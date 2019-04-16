@@ -18,7 +18,7 @@ clear.sh  CMakeLists.txt  dep.txt  drop.c  include  libiptc  Makefile  nat.c
 
 `CMakeLists.txt `：用这个cmake的makefile可以把代码导入clion，阅读起来比较方便。
 
-`dep.txt`:一个简单的文档，俩面有一些内核模块的依赖关系。
+`dep.txt`:一个简陋的文档，里面有一些内核模块的依赖关系信息。
 
 ## 运行环境
 
