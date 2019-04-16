@@ -10,9 +10,9 @@ clear.sh  CMakeLists.txt  dep.txt  drop.c  include  libiptc  Makefile  nat.c
 
 `drop.c`：跟端口转发没关系，演示如何添加一条drop规则的源码。（drop规则添加起来更简单，先看drop.c再看nat.c比较容易理解）（只实现了添加，没有删除功能）
 
-`include`:一些头文件，来自iptables-1.4.14源码包。
-
 `libiptc`:一个iptables依赖的底层库，来自iptables-1.4.14源码包。
+
+`include`:一些头文件，来自iptables-1.4.14源码包。(里面也包含了libiptc的源码)
 
 `Makefile`:一般使用这个makefile即可。
 
@@ -49,7 +49,7 @@ int dst_port=80;   //目标端口，也就是表示把前面监听的端口转�
 
 ### dnat.c
 #### api_iptc_entry_get(...各种参数):
-生成一条SNAT/DNAT规则对应的ipt_entry结构体。流程：1.malloc一个结构体ipt_entry,对应一条iptables规则 2. 把各种参数填到ipt_entry中。分成ipt_entry公共部分，match部分，target部分 3.返回这个填好的ipt_entry结构体
+生成一条SNAT/DNAT规则对应的ipt_entry结构体。流程：1.malloc一个结构体ipt_entry,对应一条iptables规则 2. 把各种参数填到ipt_entry中。（要填3个部分：ipt_entry公共部分，match部分，target部分） 3.返回这个填好的ipt_entry结构体
 
 ipt_entry的结构：
 ```
@@ -86,6 +86,113 @@ struct ipt_entry
 
 #### int api_iptc_entry_del(const struct ipt_entry *fw, const char *table, const char *chain)
 跟api_iptc_entry_add类似。只是第2步中的由iptc_append_entry()添加换成了由iptc_delete_entry()删除。
+
+### libiptc/libip4tc.c源码分析
+注意libip4tc.c中include了libiptc.c, 编译时候链接的是libip4tc.c,但是实际代码大多都在libiptc.c中。
+另外代码里大量用到了宏，严重影响可读性。下面会用`TC_INIT/ipct_init`这种形式表示函数、结构体等的名字，大写的是宏，小写的是实际的名字。
+
+#### TC_INIT/ipct_init(const char *tablename)函数
+从内核获得指定table的所有规则，返回的结果在一个xtc_handle结构中，主要流程如下：
+
+1. socket(TC_AF, SOCK_RAW, IPPROTO_RAW); //创建一个raw socket，注意TC_AF是libiptc定义的一个宏，实际就是AF_INET
+
+2. 准备好一个STRUCT_GETINFO/ipt_getinfo结构体info,把info.name设成table的名字， 通过getsockopt(sockfd, TC_IPPROTO, SO_GET_INFO, &info, &s)来获得指定的table的所有规则的总大小info.size，和规则数量info.num_entries。
+
+3. 用alloc_handle(const char *tablename, unsigned int size, unsigned int num_rules)函数分配一个xtc_handle结构体h。
+xtc_handle结构如下：
+```
+struct xtc_handle {
+	int sockfd;
+	int changed;			 /* Have changes been made? */
+
+	struct list_head chains;
+
+	struct chain_head *chain_iterator_cur;
+	struct rule_head *rule_iterator_cur;
+
+	unsigned int num_chains;         /* number of user defined chains */
+
+	struct chain_head **chain_index;   /* array for fast chain list access*/
+	unsigned int        chain_index_sz;/* size of chain index array */
+
+	int sorted_offsets; /* if chains are received sorted from kernel,
+			     * then the offsets are also sorted. Says if its
+			     * possible to bsearch offsets using chain_index.
+			     */
+
+	STRUCT_GETINFO info;
+	STRUCT_GET_ENTRIES *entries;
+};
+```
+其中entries会指向一段大小为sizeof(STRUCT_GET_ENTRIES) + size的内存。
+在函数alloc_handle()外面再对进行一些填充，比如把sockfd填成刚才的rawsocket的raw,info填成刚才的info。
+
+4. 调用getsockopt(h->sockfd, TC_IPPROTO, SO_GET_ENTRIES, h->entries)从内核获得binary blob, 结果保存在h->entries中
+
+5. 调用parse_table(h)把h->entries中的binary blob进行解析，解析结果在xtc_handle h中的链表中。(5个chain在一个链表中。 5个chain中的规则分别又在5个链表中)
+
+6. 返回xtc_handle h。
+
+#### TC_APPEND_ENTRY/iptc_append_entry(const IPT_CHAINLABEL chain,const STRUCT_ENTRY *e,struct xtc_handle *handle)函数
+
+把STRUCT_ENTRY/ipt_entry对应的规则添加到xtc_handle中的指定的chain中。 
+
+里面的流程主要是一些链表操作。还涉及到一些优化，比如链表有索引什么的。
+
+#### TC_COMMIT/iptc_commit(struct xtc_handle *handle)
+把xtc_handle中的规则编译成binary blob写回到内核中。 主要过程：
+
+1.调用iptcc_compile_table_prep()计算生成的binary blob大小。
+
+2.根据刚才的大小，分配一个STRUCT_REPLACE/ipt_replace结构体repl
+
+```
+struct ipt_replace {
+	/* Which table. */
+	char name[XT_TABLE_MAXNAMELEN];
+
+	/* Which hook entry points are valid: bitmask.  You can't
+           change this. */
+	unsigned int valid_hooks;
+
+	/* Number of entries */
+	unsigned int num_entries;
+
+	/* Total size of new entries */
+	unsigned int size;
+
+	/* Hook entry points. */
+	unsigned int hook_entry[NF_INET_NUMHOOKS];
+
+	/* Underflow points. */
+	unsigned int underflow[NF_INET_NUMHOOKS];
+
+	/* Information about old entries: */
+	/* Number of counters (must be equal to current number of entries). */
+	unsigned int num_counters;
+	/* The old entries' counters. */
+	struct xt_counters *counters;
+
+	/* The entries (hang off end: not really an array). */
+	struct ipt_entry entries[0];
+};
+```
+其中最重要的是后面的struct ipt_entry entries，这里将要保存的是规则的binary blob。
+
+其他的一些属性：
+
+num_entries:规则数量，由iptcc_compile_table_prep计算出。
+size:规则对应的binaryblob总大小，由iptcc_compile_table_prep计算出。
+
+num_counters和valid_hooks，直接把info中的信息填回去。
+
+3. 调用iptcc_compile_table(handle, repl);把xtc_handle handle中的链表编译成binary blob，保存到repl中。
+
+基本上是前面的parse_table()的逆操作，只不过parse_table是在xtc_handles上原地进行，iptcc_compile_table()是把生成的binary blob保存到新结构repl中。
+
+4. 调用 setsockopt(handle->sockfd, TC_IPPROTO, SO_SET_REPLACE, repl,sizeof(*repl) + repl->size)把前面填好的STRUCT_REPLACE/ipt_replace结构体repl写回内核中。
+
+5. 剩下的还有一些count相关的计算，最后调用setsockopt(handle->sockfd, TC_IPPROTO, SO_SET_ADD_COUNTERS,newcounters, counterlen)把counter计数增加到内核中，跟实现端口转发关系不大，没仔细看。
 
 
 ## 参考资料
