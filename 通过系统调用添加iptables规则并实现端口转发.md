@@ -46,9 +46,24 @@ int dst_port=80;   //目标端口，也就是表示把前面监听的端口转�
 从第三台机器访问192.168.22.153:80，测试端口转发是否成功。（在本机上测试不行）
 
 ### 关键代码
-```
 
-```
+#### dnat.c
+##### api_iptc_entry_get(...各种参数):
+生成一条SNAT/DNAT规则对应的ipentry结构提。流程：1.malloc一个结构体ipt_entry,对应一条iptables规则 2. 把各种参数填到ipt_entry中。分成ipt_entry公共部分，match部分，target部分 3.返回这个填好的ipt_entry结构体
+
+具体填的过程见参考资料XXX。
+
+##### api_iptc_entry_add(const struct ipt_entry *fw, const char * table, const char *chain)
+接收一个把一个ipt_entry对应的规则添加到指定的table和chain中。具体过程：
+
+1.调用iptc_init()从内核获得指定table的所有规则，返回的结果在一个xtc_handle结构中。 
+
+2.调用iptc_append_entry()把ipt_entry对应的规则添加到xtc_handle中的指定的chain中。
+
+3.调用iptc_commit，把xtc_handle结构中的规则写回内核。
+
+##### int api_iptc_entry_del(const struct ipt_entry *fw, const char *table, const char *chain)
+跟api_iptc_entry_add类似。只是第2步中的由iptc_append_entry()添加换成了由iptc_delete_entry()删除。
 
 ### 参考资料
 
