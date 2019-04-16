@@ -8,7 +8,7 @@ clear.sh  CMakeLists.txt  dep.txt  drop.c  include  libiptc  Makefile  nat.c
 
 `clear.sh`:一个清空所有iptables规则的脚本，以免本机有其他iptables干扰了端口转发，导致演示失败。
 
-`drop.c`：跟端口转发没关系，演示如何添加一条drop规则。（drop规则添加起来更简单，先看drop.c再看nat.c比较容易理解）
+`drop.c`：跟端口转发没关系，演示如何添加一条drop规则的源码。（drop规则添加起来更简单，先看drop.c再看nat.c比较容易理解）（只实现了添加，没有删除功能）
 
 `include`:一些头文件，来自iptables-1.4.14源码包。
 
