@@ -1,3 +1,14 @@
+### 代码结构
+所有代码在iptc_test文件夹下：
+```
+[wangyu@localhost iptc_test]$ ls
+clear.sh  CMakeLists.txt  dep.txt  drop.c  include  libiptc  Makefile  nat.c
+```
+`nat.c`:实现端口转发的源码。
+`clear.sh`:一个清空所有iptables规则的脚本，以免本机有其他iptables干扰了端口转发，导致演示失败。
+`drop.c`：跟端口转发没关系，演示如何添加一条drop规则。（drop规则添加起来更简单，先看drop.c再看nat.c比较容易理解）
+`include`:一些头文件，来自iptables-1.4.14源码包。
+`libiptc`:一个iptables依赖的底层库，来自iptables-1.4.14源码包。
 ### 编译运行
 
 ##### 修改地址端口(可选)
@@ -9,7 +20,7 @@ char dst_ip[]="45.66.77.88";   //目标地址
 int dst_port=80;   //目标端口，也就是表示把前面监听的端口转发到目标地址的哪个端口。
 ```
 ##### 编译
-进入iptc_test文件夹，运行make。
+运行make。
 ##### 运行
 ```
 ./dnat add #添加nat规则
