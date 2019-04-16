@@ -28,7 +28,7 @@ ubuntu18(4.15.0内核)和rhel7(3.10.0内核)下测试通过。不需任何外部
 
 ### 修改地址端口(可选)
 ```
-char my_ip[]="192.168.22.153";  //本机上的地址，表示监听在哪个地址，写成0.0.0.0可表示监听在所有地址 
+char my_ip[]="192.168.22.153";  //本机上的地址，表示监听在哪个地址
 int my_port=8080;  //监听在哪个端口
 
 char dst_ip[]="45.66.77.88";   //目标地址
@@ -50,7 +50,19 @@ int dst_port=80;   //目标端口，也就是表示把前面监听的端口转�
 
 ### dnat.c
 #### api_iptc_entry_get(...各种参数):
-生成一条SNAT/DNAT规则对应的ipt_entry结构体。流程：1.malloc一个结构体ipt_entry,对应一条iptables规则 2. 把各种参数填到ipt_entry中。（要填3个部分：ipt_entry公共部分，match部分，target部分） 3.返回这个填好的ipt_entry结构体
+生成一条SNAT/DNAT规则对应的ipt_entry结构体。流程：
+
+1.malloc一个结构体ipt_entry,对应一条iptables规则 
+
+2.把各种参数填到ipt_entry中。要填3个部分：ipt_entry顶层部分，match部分，target部分
+
+2.1 ipt_entry顶层部分：填入SNAT/DNAT规则中的src ip/dst ip。对应规则中的"-d 45.66.77.88/32"部分。
+
+2.2 match的部分：协议类型设置为IPPROTO_TCP， src port/dst port填到 match部分。 对应规则中"-p tcp -m tcp --dport xxx"这部分。
+
+2.3 target的部分：把字符串"SNAT"/"DNAT"填入target->u.user.name。再把一个SNAT/DNAT专用的结构体nf_nat_multi_range填入target->data中，nf_nat_multi_range中保存的是 "--to-destination 45.66.77.88:80"/"--to-source 192.168.22.153"这样的target参数。
+
+3.返回这个填好的ipt_entry结构体
 
 ipt_entry的结构：
 ```
