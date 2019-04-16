@@ -26,6 +26,10 @@ int dst_port=80;   //目标端口，也就是表示把前面监听的端口转�
 
 ### 参考资料
 
+#### netfilter
+
+https://www.ibm.com/developerworks/cn/linux/l-ntflt/index.html
+
 #### libiptc
 
 https://bani.com.br/2012/05/programmatically-managing-iptables-rules-in-c-iptc/
