@@ -32,6 +32,7 @@ https://www.ibm.com/developerworks/cn/linux/l-ntflt/index.html
 https://www.digitalocean.com/community/tutorials/a-deep-dive-into-iptables-and-netfilter-architecture
 
 #### libiptc
+https://www.tldp.org/HOWTO/Querying-libiptc-HOWTO/index.html   (备用链接：ftp://ftp.iitb.ac.in/LDP/en/Querying-libiptc-HOWTO/Querying-libiptc-HOWTO-single.html)
 
 https://bani.com.br/2012/05/programmatically-managing-iptables-rules-in-c-iptc/
 http://wiki.tldp.org/iptc%20library%20HOWTO
