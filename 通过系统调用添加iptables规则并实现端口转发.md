@@ -138,7 +138,8 @@ struct xtc_handle {
 };
 ```
 其中entries会指向一段大小为sizeof(STRUCT_GET_ENTRIES) + size的内存。
-在函数alloc_handle()外面再对进行一些填充，比如把sockfd填成刚才的rawsocket的raw,info填成刚才的info。
+
+然后在函数alloc_handle()外面再对xtc_handle h进行一些填充，比如把sockfd填成刚才的rawsocket的raw,info填成刚才的info。
 
 4. 调用getsockopt(h->sockfd, TC_IPPROTO, SO_GET_ENTRIES, h->entries)从内核获得binary blob, 结果保存在h->entries中
 
