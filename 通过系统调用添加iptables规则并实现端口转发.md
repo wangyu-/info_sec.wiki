@@ -12,7 +12,7 @@ clear.sh  CMakeLists.txt  dep.txt  drop.c  include  libiptc  Makefile  nat.c
 
 `libiptc`:一个iptables依赖的底层库，来自iptables-1.4.14源码包。
 
-`include`:一些头文件，来自iptables-1.4.14源码包。(里面也包含了libiptc的源码)
+`include`:一些头文件，来自iptables-1.4.14源码包。(里面也包含了libiptc的头文件)
 
 `Makefile`:一般使用这个makefile即可。
 
