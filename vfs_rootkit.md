@@ -503,20 +503,32 @@ EXPORT_SYMBOL(PDE_DATA);
 ```
 ##### fs/proc/internal.h
 ```
-static inline void *__PDE_DATA(const struct inode *inode)
+struct proc_inode {
+	struct pid *pid;
+	unsigned int fd;
+	union proc_op op;
+	struct proc_dir_entry *pde;
+	struct ctl_table_header *sysctl;
+	struct ctl_table *sysctl_entry;
+	const struct proc_ns_operations *ns_ops;
+	struct inode vfs_inode;
+};
+
+/*
+ * General functions
+ */
+static inline struct proc_inode *PROC_I(const struct inode *inode)
 {
-	return PDE(inode)->data;
+	return container_of(inode, struct proc_inode, vfs_inode);
 }
-```
-```
+
 static inline struct proc_dir_entry *PDE(const struct inode *inode)
 {
 	return PROC_I(inode)->pde;
 }
-```
-```
-static inline struct proc_inode *PROC_I(const struct inode *inode)
+
+static inline void *__PDE_DATA(const struct inode *inode)
 {
-	return container_of(inode, struct proc_inode, vfs_inode);
+	return PDE(inode)->data;
 }
 ```
