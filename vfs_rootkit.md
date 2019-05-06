@@ -291,7 +291,6 @@ struct file *filp_open(const char *filename, int flags, umode_t mode)
 }
 EXPORT_SYMBOL(filp_open);
 ```
-
 ### include/linux/fs.h
 ```
 struct file {
@@ -487,4 +486,37 @@ struct dentry {
 	 	struct rcu_head d_rcu;
 	} d_u;
 };
+```
+
+### PDE
+##### include/linux/proc_fs.h
+```
+static inline void *PDE_DATA(const struct inode *inode) {BUG(); return NULL;}
+```
+##### fs/proc/generic.c
+```
+void *PDE_DATA(const struct inode *inode)
+{
+	return __PDE_DATA(inode);
+}
+EXPORT_SYMBOL(PDE_DATA);
+```
+##### fs/proc/internal.h
+```
+static inline void *__PDE_DATA(const struct inode *inode)
+{
+	return PDE(inode)->data;
+}
+```
+```
+static inline struct proc_dir_entry *PDE(const struct inode *inode)
+{
+	return PROC_I(inode)->pde;
+}
+```
+```
+static inline struct proc_inode *PROC_I(const struct inode *inode)
+{
+	return container_of(inode, struct proc_inode, vfs_inode);
+}
 ```
