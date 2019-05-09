@@ -882,7 +882,7 @@ ssize_t vfs_read(struct file *file, char __user *buf, size_t count, loff_t *pos)
 EXPORT_SYMBOL(vfs_read);
 ```
 
-### filp->f_path.dentry
+### filp->f_path.dentry 相关
 ##### include/linux/path.h
 ```
 struct path {
