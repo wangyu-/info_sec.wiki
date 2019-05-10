@@ -621,3 +621,10 @@ module_param(port, int, 0644);
 ```
 用module_param宏即可。
 
+## 更多相关的内核代码整理
+
+https://github.com/wangyu-/info_sec/wiki/vfs_rootkit
+
+## 在线查看全部内核代码的网站
+
+https://elixir.bootlin.com/linux/v4.10.17/source/
