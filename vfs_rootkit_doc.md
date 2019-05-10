@@ -25,6 +25,10 @@ sudo insmod rootkit.ko port=22
 sudo rmmod rootkit.ko
 ```
 
+## 支持的系统
+
+在rhel7(3.10内核)和ubuntu18(4.10)内核上测试通过。
+
 ## 思路
 
 先分析netstat的过程。用`strace netstat -nl  2>&1  1>/dev/null|grep "/proc"`命令，跟踪netstat使用的系统调用中，哪些涉及了proc文件系统
@@ -339,11 +343,11 @@ Efault:
 	goto Done;
 }
 ```
-其中负责显示文件中每一行的代码是m->op->show(m, p)，其中m是 `struct seq_file *m = file->private_data`。 可以看到seq_file是从file->private_data这个void*指针转换而来的。 
+其中负责显示文件中每一行的代码是m->op->show(m, p)，其中m是 `struct seq_file *m = file->private_data`。
 
 前面说的hook调整个read方法相当于hook在每次read调用上，hook在m->op->show相当于hook在文件的每一行上。hook在m->op->show上更简单直接，所以现在思路改为hook m->op->show。
 
-为了hook掉m->op->show，现在需要看一下file->private_data是在哪里填的。
+从前面代码可以看到seq_file是从file->private_data这个void*指针转换而来的，为了hook掉m->op->show，现在需要看一下file->private_data是在哪里填的。
 
 根据设备驱动课上学的知识，这个一般是在file_operations.open里面填的：
 ```
