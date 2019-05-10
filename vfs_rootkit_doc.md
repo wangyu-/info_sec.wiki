@@ -578,7 +578,7 @@ static int lkm_init(void){
 }
 
 ```
-过程：1.filp_open打开文件 2.从filp->f_path.dentry->d_inode 获得inode，从inode用PDE_DATA宏获得afinfo，把afinfo->seq_ops.show hook成自己的hacked_seq_show,hook前记住原来的afinfo->seq_ops.show（保存为real_seq_show）。
+过程：1.filp_open打开文件 2.从filp->f_path.dentry->d_inode 获得inode，从inode用PDE_DATA宏获得afinfo 3.把afinfo->seq_ops.show hook成自己的hacked_seq_show,hook前记住原来的afinfo->seq_ops.show（保存为real_seq_show）。
 
 hacked_seq_show函数如下：
 ```
