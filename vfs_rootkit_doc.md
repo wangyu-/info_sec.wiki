@@ -681,10 +681,16 @@ int hacked_seq_show(struct seq_file *seq, void *v){
 
 卸载的代码：
 ```
+static void lkm_exit(void){
 	if(real_seq_show&&p_seq_show){
 		*p_seq_show=real_seq_show;
 		printk("hook removed\n");
 	}
+	else{
+		printk("nothing to do\n");
+	}
+	return;
+}
 ```
 只要在hook时记录还原时候要用到的内存地址p_seq_show，在卸载时直接把它改回real_seq_show就可以了。
 
