@@ -27,7 +27,7 @@ sudo rmmod rootkit.ko
 
 ## 支持的系统
 
-在rhel7(3.10内核)和ubuntu18(4.10)内核上测试通过。
+在rhel7(3.10内核)和ubuntu18(4.10内核)上测试通过。
 
 ## 思路
 
