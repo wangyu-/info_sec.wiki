@@ -567,6 +567,7 @@ static inline void *__PDE_DATA(const struct inode *inode)
 	return PDE(inode)->data;
 }
 ```
+简单来说，PDE_DATA用container_of从inode获得proc_inode, 然后返回proc_inode->pde->data这个void指针。
 
 现在还有一个问题是怎么获得inode, 相关结构体如下：
 
@@ -628,8 +629,9 @@ struct dentry {
 };
 ```
 
-可以看到从filp->f_path.dentry->d_inode可以获得inode。 （另外，注意file结构体里面直接就有个inode指针(filp->inode)，经测试，指向的东西和filp->f_path.dentry->d_inode是一样的， 但是注释里说这个是cached value，不知道是不是意味着这个值可能不够新？或者有时直接就是空？稳妥起见还是用filp->f_path.dentry->d_inode吧。） （经测试，直接用filp->inode也是可以成功的）
+可以看到从filp->f_path.dentry->d_inode可以获得inode。 
 
+（另外，注意file结构体里面直接就有个inode指针(filp->inode)，经测试直接hook filp->inode也可以成功， 但是注释里说filp->inode是cached value，不知道是不是意味着这个值可能不够新？或者有时直接就是空？稳妥起见还是用filp->f_path.dentry->d_inode吧） 
 
 ## 代码分析 
 
