@@ -27,9 +27,7 @@ sudo rmmod rootkit.ko
 
 ## 思路
 
-### 先分析netstat的过程
-
-用`strace netstat -nl  2>&1  1>/dev/null|grep "/proc"`命令，跟踪netstat使用的系统调用中，哪些涉及了proc文件系统
+先分析netstat的过程。用`strace netstat -nl  2>&1  1>/dev/null|grep "/proc"`命令，跟踪netstat使用的系统调用中，哪些涉及了proc文件系统
 
 ```
 [wangyu@localhost ~]$ strace netstat -nl  2>&1  1>/dev/null|grep "/proc"
