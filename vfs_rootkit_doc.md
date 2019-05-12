@@ -631,7 +631,7 @@ struct dentry {
 
 可以看到从filp->f_path.dentry->d_inode可以获得inode。 
 
-（另外，注意file结构体里面直接就有个inode指针(filp->inode)，经测试直接hook filp->inode也可以成功， 但是注释里说filp->inode是cached value，不知道是不是意味着这个值可能不够新？或者有时直接就是空？稳妥起见还是用filp->f_path.dentry->d_inode吧） 
+（另外，注意file结构体里面直接就有个inode指针(filp->inode)，经测试直接用filp->inode也可以成功， 但是注释里说filp->inode是cached value，不知道是不是意味着这个值可能不够新？或者有时直接就是空？稳妥起见还是用filp->f_path.dentry->d_inode吧） 
 
 ## 代码分析 
 
